@@ -94,6 +94,14 @@ def load_roster(data, profiles, identity, by_name):
             matches = zipped(z, "matches", usecols=["local_date", "home_team_id", "away_team_id"])
             fixtures = matches[matches.local_date.between(f"{snapshot[:4]}-08-01", f"{int(snapshot[:4])+1}-07-01")]
             team_ids = set(fixtures.home_team_id) | set(fixtures.away_team_id)
+            memberships = zipped(z, "squad_memberships")
+            teams = zipped(z, "teams").set_index("team_id").name
+        recent_memberships = memberships[
+            memberships.from_date.le(snapshot)
+            & memberships.to_date.ge(f"{int(snapshot[:4])-3}-07-01")
+        ].copy()
+        recent_memberships["club_key"] = recent_memberships.team_id.map(teams).map(club_key)
+        previous_clubs = recent_memberships.groupby("player_id").club_key.agg(set).to_dict()
         # Membership end dates record the last observed fixture, not contract expiry.
         active = source_players[
             source_players.current_team_id.isin(team_ids)
@@ -119,6 +127,14 @@ def load_roster(data, profiles, identity, by_name):
                             pid = same_club
             else:
                 pid = by_name.get(name) or unique(club_names, (name, club))
+                if pid is None:
+                    # A shared name and a transfer can hide an otherwise complete record.
+                    # Require one candidate across all recently observed clubs.
+                    candidates = set()
+                    for former_club in previous_clubs.get(row.player_id, ()):
+                        candidates.update(club_names.get((name, former_club), ()))
+                    if len(candidates) == 1:
+                        pid = next(iter(candidates))
                 if pid is not None:
                     birth = profiles.at[pid, "date_of_birth"].date().isoformat()
             catalog.append({
