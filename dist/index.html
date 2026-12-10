@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore historical Transfermarkt values and five-year football player forecasts.">
+  <title>Touchline Value</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">◫</span> Touchline<span>Value</span></a>
+    <nav aria-label="Main navigation"><button id="model-button" type="button">Model &amp; sources</button></nav>
+  </header>
+  <main>
+    <div class="page-heading">
+      <div><p class="eyebrow">European football</p><h1>Market value forecasts</h1></div>
+      <p id="snapshot" class="stamp">Loading squad data…</p>
+    </div>
+    <div class="workspace">
+      <aside class="directory panel" aria-labelledby="directory-title">
+        <h2 id="directory-title">Players</h2>
+        <label class="sr-only" for="search">Search players or clubs</label>
+        <input id="search" type="search" placeholder="Search player or club" autocomplete="off">
+        <div class="filters">
+          <label><span class="sr-only">League</span><select id="league"><option value="">All leagues</option></select></label>
+          <label><span class="sr-only">Position</span><select id="position"><option value="">All positions</option><option>Attack</option><option>Midfield</option><option>Defender</option><option>Goalkeeper</option></select></label>
+        </div>
+        <div class="result-bar"><span id="count" aria-live="polite"></span><span>Value</span></div>
+        <ul id="players" aria-label="Player results"></ul>
+      </aside>
+      <section class="details" id="details" aria-label="Player valuation" aria-busy="true">
+        <div class="profile panel">
+          <div id="identity"></div>
+          <div class="headline-values" id="headline-values"></div>
+          <a class="club-crest" id="club-crest" target="_blank" rel="noopener noreferrer" hidden>
+            <img width="84" height="84" alt="">
+            <span aria-hidden="true" hidden></span>
+          </a>
+        </div>
+        <section class="chart-panel panel" aria-labelledby="chart-title">
+          <div class="chart-heading"><div><h2 id="chart-title">Valuation trajectory</h2><p id="chart-note"></p></div><button id="history" type="button" aria-pressed="true">Show history</button></div>
+          <div id="chart-frame"><canvas id="chart" aria-hidden="true"></canvas><output id="tooltip" hidden></output><p id="chart-empty" hidden></p></div>
+          <div class="legend"><span><i class="observed"></i> Published value</span><span><i class="forecast"></i> Forecast</span><span><i class="band"></i> Forecast range</span></div>
+          <details id="table-details"><summary>View annual values</summary><div id="forecast-table"></div></details>
+        </section>
+        <section class="stats-panel panel"><h2>Performance inputs</h2><p id="stats-note"></p><div id="stats"></div></section>
+      </section>
+    </div>
+  </main>
+  <dialog id="model"><form method="dialog"><button class="close" aria-label="Close model and sources">×</button></form><div id="model-content"></div></dialog>
+  <noscript>This dashboard requires JavaScript to display player records.</noscript>
+</body>
+</html>
