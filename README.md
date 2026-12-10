@@ -2,7 +2,7 @@
 
 Explore how a football player's published Transfermarkt market value could develop over five years. Search senior squad players across Europe's five major leagues, inspect valuation history and position-specific performance inputs, and compare annual forecasts with an uncertainty range.
 
-[Open the dashboard](https://touchline-value-adithya.blueheath1.chatgpt.site/#10660)
+[Open the dashboard](https://adiarun57.github.io/TouchlineValue/)
 
 The current release contains **2,756 players**, with forecasts for **1,958**. Players with insufficient linked records remain searchable. Club crests link to official club websites.
 
@@ -104,6 +104,10 @@ dist/clubs.json         Club crests and official destinations
 ```
 
 Update `dist/clubs.json` when new squad snapshots introduce clubs. To refresh sources, download into a fresh directory and review source URLs, snapshot dates and advanced-stat season cutoffs before rebuilding.
+
+## Public hosting
+
+The dashboard is published with GitHub Pages. The workflow in `.github/workflows/pages.yml` deploys `dist/` when those files change on `main`. It can also be run manually from the repository's Actions tab. Rebuild forecasts locally and commit the updated `dist/players.json` to publish new predictions. The public website serves the prepared dataset and requires no Python server.
 
 ## Sources and attribution
 
