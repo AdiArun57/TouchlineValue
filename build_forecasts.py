@@ -319,13 +319,29 @@ def baseline_age(sample, query):
     return output
 
 
-def fit_predict(train, query, features):
+def fit_predict(train, query, features, objective="log"):
     model = HistGradientBoostingRegressor(
         loss="absolute_error", learning_rate=0.08, max_iter=115, max_leaf_nodes=17,
         min_samples_leaf=35, l2_regularization=1, random_state=10,
     )
-    model.fit(train[features], train.target)
-    return model.predict(query[features])
+    target = train.target
+    if objective == "euros":
+        target = np.expm1(train.log_value + train.target) / 1_000_000
+    model.fit(train[features], target)
+    prediction = model.predict(query[features])
+    if objective == "euros":
+        prediction = np.log1p(np.maximum(prediction, 0) * 1_000_000) - query.log_value.to_numpy()
+    return prediction
+
+
+def rolling_origin_split(cohort, endpoint, horizon):
+    """Keep training outcome dates at or before the held-out forecast origin."""
+    return cohort[cohort.endpoint.le(endpoint - horizon)], cohort[cohort.endpoint.eq(endpoint)]
+
+
+def euro_errors(sample, prediction):
+    actual = np.expm1(sample.log_value + sample.target)
+    return np.abs(np.maximum(np.expm1(sample.log_value + prediction), 0) - actual)
 
 
 def evaluate(panel, values):
@@ -339,9 +355,11 @@ def evaluate(panel, values):
     match_features = [pos+"_"+name for pos, metrics in METRICS.items() for name in metrics if name not in basic_metrics]
     all_features = [pos+"_"+name for pos, metrics in METRICS.items() for name in metrics]
     variants = {
-        "Match metrics": core + match_features,
-        "Position metrics": core + all_features,
-        "Position metrics + club context": core + all_features + list(EXTRA),
+        "Match metrics": (core + match_features, "log"),
+        "Position metrics": (core + all_features, "log"),
+        "Position metrics + club context": (core + all_features + list(EXTRA), "log"),
+        "Position metrics in euros": (core + all_features, "euros"),
+        "Position metrics and context in euros": (core + all_features + list(EXTRA), "euros"),
     }
     predictions = {}
     reports = []
@@ -354,30 +372,32 @@ def evaluate(panel, values):
         validation = []
         # For each held-out origin, training labels must already have been published.
         for endpoint in range(latest_year-2, latest_year+1):
-            test = cohort[cohort.endpoint.eq(endpoint)].copy()
-            train = cohort[cohort.endpoint.le(endpoint-horizon)]
+            train, test = rolling_origin_split(cohort, endpoint, horizon)
+            test = test.copy()
             if len(train) < 300 or test.empty:
                 continue
             test["Flat value"] = 0.0
             test["Position age curve"] = baseline_age(train, test)
-            for label, features in variants.items():
-                test[label] = fit_predict(train, test, features)
+            for label, (features, objective) in variants.items():
+                test[label] = fit_predict(train, test, features, objective)
             validation.append(test)
         cv = pd.concat(validation, ignore_index=True)
         selection = cv[cv.endpoint.lt(latest_year)]
         if selection.empty:
-            selection = cv
+            raise ValueError("Earlier validation folds are required before evaluating the final year.")
         selected = min(
             (k for k in variants if k.startswith("Position metrics")),
-            key=lambda k: np.median(np.abs(selection.target - selection[k])),
+            key=lambda k: np.mean(euro_errors(selection, selection[k])),
         )
         holdout = cv[cv.endpoint.eq(latest_year)]
-        residuals = cv.target - cv[selected]
+        # Calibrate intervals without using the final evaluation outcomes.
+        residuals = selection.target - selection[selected]
         low, high = np.quantile(residuals, [.1, .9])
         # Sparse players have fewer observations to support an individual estimate.
         sample_weight = np.where(today.minutes.fillna(0).ge(450), 1.0, 1.25)
         sample_weight *= np.where(today.freshness.gt(365), 1.2, 1.0)
-        delta = fit_predict(cohort, today, variants[selected])
+        features, objective = variants[selected]
+        delta = fit_predict(cohort, today, features, objective)
         forecast = today.log_value.to_numpy() + delta
         frame = pd.DataFrame({
             "value": np.expm1(forecast).clip(min=0),
@@ -385,13 +405,18 @@ def evaluate(panel, values):
             "high": np.expm1(forecast + max(high, 0) * sample_weight).clip(min=0),
         }, index=today.index)
         predictions[horizon] = frame
-        actual = np.expm1(holdout.log_value + holdout.target)
         errors = {
-            k: int(np.mean(np.abs(np.expm1(holdout.log_value + holdout[k]) - actual)))
+            k: int(np.mean(euro_errors(holdout, holdout[k])))
             for k in ["Flat value", "Position age curve", *variants]
         }
+        coverage = np.mean((holdout.target >= holdout[selected] + low)
+                           & (holdout.target <= holdout[selected] + high))
         reports.append({"year": horizon, "chosen": selected, "train": len(cohort),
-                        "test": len(holdout), "mae": errors})
+                        "test": len(holdout), "mae": errors,
+                        "selectionYears": sorted(int(y) for y in selection.endpoint.unique()),
+                        "testYear": latest_year, "intervalCoverage": round(float(coverage), 4),
+                        "validationMae": {k: int(np.mean(euro_errors(selection, selection[k])))
+                                          for k in ["Flat value", "Position age curve", *variants]}})
         print("Year", horizon, selected, errors, flush=True)
     return today, predictions, reports
 
