@@ -1,10 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-type="software" data-motion data-radius="sharp">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore historical Transfermarkt values and five-year football player forecasts.">
-  <meta name="theme-color" content="#181818">
+  <meta name="theme-color" content="#f4f0e7">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Touchline Value | Football market value forecasts">
   <meta property="og:description" content="Explore player valuation history, position specific performance and five years of forecasts across Europe's top leagues.">
@@ -12,33 +14,37 @@
   <meta property="og:image:alt" content="Touchline Value football valuation dashboard">
   <meta name="twitter:card" content="summary_large_image">
   <title>Touchline Value | Football market value forecasts</title>
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon.png">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="preload" href="assets/manrope.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="assets/motion/motion.css">
+  <script>document.documentElement.classList.add("m-enter");setTimeout(()=>document.documentElement.classList.add("m-enter-done"),700)</script>
   <script src="app.js" defer></script>
+  <script type="module" src="assets/motion/motion.js"></script>
 </head>
 <body>
+  <!-- Neoclassical dashboard: ivory, forest and bronze; Georgia + Manrope. Existing research workflow retained. -->
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="masthead">
-    <a class="brand" href="./" aria-label="Touchline Value home"><img class="brand-mark" src="assets/favicon.png" alt="" width="32" height="32"> Touchline<span>Value</span></a>
+    <a class="brand" href="./" aria-label="Touchline Value home"><span class="brand-seal" aria-hidden="true">TV</span> Touchline<span>Value</span></a>
     <nav aria-label="Main navigation" class="desktop-nav"><a href="#directory-title" aria-current="page">Players</a><button id="model-button" type="button" disabled>Model &amp; sources</button></nav>
     <button id="menu-toggle" type="button" aria-label="Open navigation" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false"><span class="menu-lines" aria-hidden="true"></span></button>
   </header>
   <main id="main" tabindex="-1">
-    <div class="page-heading">
-      <div><p class="eyebrow">European football</p><h1>Market value forecasts</h1></div>
+    <div class="page-heading hero" data-enter>
+      <div><p class="eyebrow">The European football index</p><h1>Football market<br>value forecasts</h1><p class="page-intro">Published Transfermarkt valuations. Five years of perspective.</p></div>
       <p id="snapshot" class="stamp">Loading squad data…</p>
     </div>
     <div id="load-error" class="notice error" role="alert" hidden><p>Player data could not be loaded. Check your connection and try again.</p><button id="retry" type="button">Retry loading</button></div>
     <div class="workspace">
       <aside class="directory panel" aria-labelledby="directory-title">
-        <h2 id="directory-title">Players</h2>
-        <label class="sr-only" for="search">Search players or clubs</label>
+        <div class="section-heading"><span class="section-number" aria-hidden="true">I</span><h2 id="directory-title">Player directory</h2></div>
+        <label class="field-label" for="search">Find a player or club</label>
         <input id="search" type="search" placeholder="Search player or club" autocomplete="off" disabled>
         <div class="filters">
-          <label><span class="sr-only">League</span><select id="league" disabled><option value="">All leagues</option></select></label>
-          <label><span class="sr-only">Position</span><select id="position" disabled><option value="">All positions</option><option>Attack</option><option>Midfield</option><option>Defender</option><option>Goalkeeper</option></select></label>
+          <label><span class="field-label">League</span><select id="league" disabled><option value="">All leagues</option></select></label>
+          <label><span class="field-label">Position</span><select id="position" disabled><option value="">All positions</option><option>Attack</option><option>Midfield</option><option>Defender</option><option>Goalkeeper</option></select></label>
         </div>
         <div class="result-bar"><span id="count" aria-live="polite"></span><span>Value</span></div>
         <ul id="players" aria-label="Player results" aria-busy="true"><li class="skeleton-row" aria-hidden="true"></li><li class="skeleton-row" aria-hidden="true"></li><li class="skeleton-row" aria-hidden="true"></li></ul>
@@ -56,12 +62,12 @@
         <button id="share-player" class="share-player" type="button" disabled>Copy player link</button>
         <p id="status" class="status" role="status" aria-live="polite"></p>
         <section class="chart-panel panel" aria-labelledby="chart-title">
-          <div class="chart-heading"><div><h2 id="chart-title">Valuation trajectory</h2><p id="chart-note"></p></div><button id="history" type="button" aria-pressed="true">Show history</button></div>
+          <div class="chart-heading"><div><p class="section-kicker">II / Market outlook</p><h2 id="chart-title">Valuation trajectory</h2><p id="chart-note"></p></div><button id="history" type="button" aria-pressed="true">Show history</button></div>
           <div id="chart-frame"><canvas id="chart" role="img" aria-label="Player valuation chart. Annual forecast values are available in the table below."></canvas><output id="tooltip" hidden></output><p id="chart-empty" hidden></p></div>
           <div class="legend"><span><i class="observed"></i> Published value</span><span><i class="forecast"></i> Forecast</span><span><i class="band"></i> Forecast range</span></div>
           <details id="table-details" hidden><summary>View annual values</summary><div id="forecast-table"></div></details>
         </section>
-        <section class="stats-panel panel"><h2>Performance inputs</h2><p id="stats-note"></p><div id="stats"></div></section>
+        <section class="stats-panel panel"><p class="section-kicker">III / Player profile</p><h2>Performance inputs</h2><p id="stats-note"></p><div id="stats"></div></section>
       </section>
     </div>
   </main>

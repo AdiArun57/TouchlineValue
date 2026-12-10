@@ -77,6 +77,13 @@ function formatMetric(name, key, metric) {
 
 function selectPlayer(player, clicked = false) {
   current = player;
+  if (clicked && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.querySelector(".profile").getAnimations().forEach((animation) => animation.cancel());
+    document.querySelector(".profile").animate(
+      [{ opacity: .55, transform: "translateY(6px)" }, { opacity: 1, transform: "translateY(0)" }],
+      { duration: 240, easing: "cubic-bezier(.22,1,.36,1)" }
+    );
+  }
   if (clicked) window.history.replaceState(null, "", "#" + player.id);
   $("details").setAttribute("aria-busy", "false");
   document.title = player.name + " market value forecast | Touchline Value";
@@ -218,39 +225,39 @@ function drawChart() {
   ctx.textBaseline = "middle";
   for (let i = 0; i <= 4; i++) {
     const value = i * step;
-    ctx.strokeStyle = "#303d48";
+    ctx.strokeStyle = "#e1dacd";
     ctx.beginPath();
     ctx.moveTo(left, y(value));
     ctx.lineTo(right, y(value));
     ctx.stroke();
-    ctx.fillStyle = "#a9b9c5";
+    ctx.fillStyle = "#696458";
     ctx.fillText(euro(value), left - 7, y(value));
   }
   const anchor = [data.asOf, latest[1], latest[1], latest[1]];
   if (forecast.length) {
     const trajectory = [anchor, ...forecast];
-    ctx.fillStyle = "rgba(186,247,123,0.14)";
+    ctx.fillStyle = "rgba(37,91,73,0.12)";
     ctx.beginPath();
     path(ctx, trajectory, x, y, 3);
     for (const p of trajectory.toReversed()) ctx.lineTo(x(p[0]), y(p[2]));
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = "#baf77b";
+    ctx.strokeStyle = "#255b49";
     ctx.lineWidth = 2.4;
     ctx.setLineDash([6, 5]);
     ctx.beginPath();
     path(ctx, trajectory, x, y, 1);
     ctx.stroke();
     ctx.setLineDash([]);
-    for (const point of forecast) dot(ctx, point, x, y, "#baf77b");
+    for (const point of forecast) dot(ctx, point, x, y, "#255b49");
   }
   ctx.lineWidth = 2;
-  ctx.strokeStyle = "#86a9d5";
+  ctx.strokeStyle = "#946b33";
   ctx.beginPath();
   path(ctx, history, x, y, 1);
   ctx.stroke();
-  dot(ctx, latest, x, y, "#86a9d5");
-  ctx.fillStyle = "#a9b9c5";
+  dot(ctx, latest, x, y, "#946b33");
+  ctx.fillStyle = "#696458";
   ctx.textAlign = "center";
   let lastTick = -Infinity;
   for (let yr = new Date(firstDate).getUTCFullYear(); yr <= new Date(lastDate).getUTCFullYear(); yr++) {
