@@ -4,52 +4,72 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore historical Transfermarkt values and five-year football player forecasts.">
-  <title>Touchline Value</title>
+  <meta name="theme-color" content="#181818">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Touchline Value | Football market value forecasts">
+  <meta property="og:description" content="Explore player valuation history, position specific performance and five years of forecasts across Europe's top leagues.">
+  <meta property="og:image" content="https://adiarun57.github.io/TouchlineValue/assets/social.png">
+  <meta property="og:image:alt" content="Touchline Value football valuation dashboard">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Touchline Value | Football market value forecasts</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <link rel="preload" href="assets/manrope.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="masthead">
-    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">◫</span> Touchline<span>Value</span></a>
-    <nav aria-label="Main navigation"><button id="model-button" type="button">Model &amp; sources</button></nav>
+    <a class="brand" href="./" aria-label="Touchline Value home"><img class="brand-mark" src="assets/favicon.png" alt="" width="32" height="32"> Touchline<span>Value</span></a>
+    <nav aria-label="Main navigation" class="desktop-nav"><a href="#directory-title" aria-current="page">Players</a><button id="model-button" type="button" disabled>Model &amp; sources</button></nav>
+    <button id="menu-toggle" type="button" aria-label="Open navigation" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false"><span class="menu-lines" aria-hidden="true"></span></button>
   </header>
-  <main>
+  <main id="main" tabindex="-1">
     <div class="page-heading">
       <div><p class="eyebrow">European football</p><h1>Market value forecasts</h1></div>
       <p id="snapshot" class="stamp">Loading squad data…</p>
     </div>
+    <div id="load-error" class="notice error" role="alert" hidden><p>Player data could not be loaded. Check your connection and try again.</p><button id="retry" type="button">Retry loading</button></div>
     <div class="workspace">
       <aside class="directory panel" aria-labelledby="directory-title">
         <h2 id="directory-title">Players</h2>
         <label class="sr-only" for="search">Search players or clubs</label>
-        <input id="search" type="search" placeholder="Search player or club" autocomplete="off">
+        <input id="search" type="search" placeholder="Search player or club" autocomplete="off" disabled>
         <div class="filters">
-          <label><span class="sr-only">League</span><select id="league"><option value="">All leagues</option></select></label>
-          <label><span class="sr-only">Position</span><select id="position"><option value="">All positions</option><option>Attack</option><option>Midfield</option><option>Defender</option><option>Goalkeeper</option></select></label>
+          <label><span class="sr-only">League</span><select id="league" disabled><option value="">All leagues</option></select></label>
+          <label><span class="sr-only">Position</span><select id="position" disabled><option value="">All positions</option><option>Attack</option><option>Midfield</option><option>Defender</option><option>Goalkeeper</option></select></label>
         </div>
         <div class="result-bar"><span id="count" aria-live="polite"></span><span>Value</span></div>
-        <ul id="players" aria-label="Player results"></ul>
+        <ul id="players" aria-label="Player results" aria-busy="true"><li class="skeleton-row" aria-hidden="true"></li><li class="skeleton-row" aria-hidden="true"></li><li class="skeleton-row" aria-hidden="true"></li></ul>
+        <button id="reset-filters" class="reset" type="button" disabled>Clear filters</button>
       </aside>
       <section class="details" id="details" aria-label="Player valuation" aria-busy="true">
         <div class="profile panel">
-          <div id="identity"></div>
-          <div class="headline-values" id="headline-values"></div>
+          <div id="identity" class="loading-block"></div>
+          <div class="headline-values loading-block" id="headline-values"></div>
           <a class="club-crest" id="club-crest" target="_blank" rel="noopener noreferrer" hidden>
-            <img width="84" height="84" alt="">
+            <img width="84" height="84" alt="" decoding="async" loading="lazy">
             <span aria-hidden="true" hidden></span>
           </a>
         </div>
+        <button id="share-player" class="share-player" type="button" disabled>Copy player link</button>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
         <section class="chart-panel panel" aria-labelledby="chart-title">
           <div class="chart-heading"><div><h2 id="chart-title">Valuation trajectory</h2><p id="chart-note"></p></div><button id="history" type="button" aria-pressed="true">Show history</button></div>
-          <div id="chart-frame"><canvas id="chart" aria-hidden="true"></canvas><output id="tooltip" hidden></output><p id="chart-empty" hidden></p></div>
+          <div id="chart-frame"><canvas id="chart" role="img" aria-label="Player valuation chart. Annual forecast values are available in the table below."></canvas><output id="tooltip" hidden></output><p id="chart-empty" hidden></p></div>
           <div class="legend"><span><i class="observed"></i> Published value</span><span><i class="forecast"></i> Forecast</span><span><i class="band"></i> Forecast range</span></div>
-          <details id="table-details"><summary>View annual values</summary><div id="forecast-table"></div></details>
+          <details id="table-details" hidden><summary>View annual values</summary><div id="forecast-table"></div></details>
         </section>
         <section class="stats-panel panel"><h2>Performance inputs</h2><p id="stats-note"></p><div id="stats"></div></section>
       </section>
     </div>
   </main>
-  <dialog id="model"><form method="dialog"><button class="close" aria-label="Close model and sources">×</button></form><div id="model-content"></div></dialog>
+  <footer class="site-footer"><p>© <span id="copyright-year">2026</span> Touchline Value</p><nav aria-label="Footer"><a href="https://github.com/AdiArun57/TouchlineValue">Source code</a><a href="https://github.com/AdiArun57/TouchlineValue/issues">Report an issue</a><button type="button" data-dialog="privacy">Privacy</button><button type="button" data-dialog="terms">Use notes</button></nav></footer>
+  <dialog id="mobile-menu" aria-labelledby="menu-title"><div class="dialog-heading"><h2 id="menu-title">Touchline Value</h2><form method="dialog"><button aria-label="Close navigation">Close</button></form></div><nav aria-label="Mobile navigation"><button id="menu-players" type="button" aria-current="page">Find a player</button><button id="menu-model" type="button" disabled>Model &amp; sources</button><a href="https://github.com/AdiArun57/TouchlineValue">Source code</a></nav></dialog>
+  <dialog id="model" aria-labelledby="model-title"><form method="dialog"><button class="close" aria-label="Close model and sources">Close</button></form><div id="model-content"></div></dialog>
+  <dialog id="privacy" aria-labelledby="privacy-title"><form method="dialog"><button class="close" aria-label="Close privacy notice">Close</button></form><h2 id="privacy-title">Privacy</h2><p>Your search and filters run in your browser. This application has no accounts, analytics scripts or application cookies, and saves no personal information.</p><p>The hosting provider processes page requests. Club crests are served locally where available, with ESPN as a fallback. Visiting external club and source links follows those services' privacy policies.</p><p><a href="https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement">GitHub privacy statement</a></p></dialog>
+  <dialog id="terms" aria-labelledby="terms-title"><form method="dialog"><button class="close" aria-label="Close use notes">Close</button></form><h2 id="terms-title">Use notes</h2><p>Forecasts estimate future published market values from historical data. They are experimental and can have substantial errors. Check the model and sources panel for data dates, benchmark results and coverage limits.</p><p>Player statistics and club crests belong to their respective sources. Review the source licences before redistributing data or using it commercially.</p><p><a href="https://github.com/AdiArun57/TouchlineValue#sources-and-attribution">Data sources and attribution</a></p></dialog>
   <noscript>This dashboard requires JavaScript to display player records.</noscript>
 </body>
 </html>

@@ -69,7 +69,7 @@ function stat(label, value) {
 function formatMetric(name, key, metric) {
   if (!metric) return [name, "—"];
   const [value, proxy] = metric;
-  if (key === "progression" && proxy) name = "Final-third passes / 90 (proxy)";
+  if (key === "progression" && proxy) name = "Final third passes / 90 (proxy)";
   if (key === "shots_faced" && proxy) name = "Saves + goals allowed / 90 (proxy)";
   if (key === "actions" && proxy) name = "Defensive actions / 90 (provider definition)";
   return [name, key.endsWith("_share") || key === "return_rate" ? fmt.format(value * 100) + "%" : metricFmt.format(value)];
@@ -79,6 +79,10 @@ function selectPlayer(player, clicked = false) {
   current = player;
   if (clicked) window.history.replaceState(null, "", "#" + player.id);
   $("details").setAttribute("aria-busy", "false");
+  document.title = player.name + " market value forecast | Touchline Value";
+  $("share-player").disabled = false;
+  $("share-player").textContent = "Copy player link";
+  $("chart").setAttribute("aria-label", player.name + " published valuation history and five annual forecasts. Exact forecast values are available in the annual values table.");
   for (const button of $("players").querySelectorAll("button[data-id]")) {
     button.setAttribute("aria-current", +button.dataset.id === player.id ? "true" : "false");
   }
@@ -102,7 +106,7 @@ function selectPlayer(player, clicked = false) {
   const future = player.forecast.at(-1);
   $("headline-values").replaceChildren(
     stat(latest ? "Published " + date(latest[0]) : "Published value", euro(latest?.[1])),
-    stat(future ? "Forecast " + future[0].slice(0, 4) : "Five-year forecast", euro(future?.[1]))
+    stat(future ? "Forecast " + future[0].slice(0, 4) : "Five year forecast", euro(future?.[1]))
   );
   $("chart-note").textContent = future ? "Transfermarkt market value in euros · Forecast as of " + date(data.asOf)
     : "Transfermarkt market value in euros";
@@ -144,11 +148,18 @@ function showClubCrest(player) {
   initials.textContent = player.club.split(/\s+/).slice(0, 3).map((s) => s[0]).join("");
   initials.hidden = Boolean(badge.crest);
   img.hidden = !badge.crest;
+  img.alt = player.club + " club crest";
+  let fallbackUsed = false;
   img.onerror = () => {
+    if (badge.thumbnail && !fallbackUsed) {
+      fallbackUsed = true;
+      img.src = badge.crest;
+      return;
+    }
     img.hidden = true;
     initials.hidden = false;
   };
-  if (badge.crest) img.src = badge.crest;
+  if (badge.crest) img.src = badge.thumbnail || badge.crest;
 }
 
 function renderTable(player) {
@@ -202,7 +213,7 @@ function drawChart() {
   const x = (stamp) => lastDate === firstDate ? (left + right) / 2
     : left + (Date.parse(stamp) - firstDate) / (lastDate - firstDate) * (right - left);
   const y = (value) => bottom - (value / (4 * step)) * (bottom - top);
-  ctx.font = '13px "Segoe UI", sans-serif';
+  ctx.font = '14px Manrope, sans-serif';
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";
   for (let i = 0; i <= 4; i++) {
@@ -262,7 +273,9 @@ function dot(ctx, point, x, y, color) {
 
 function modelInfo(d) {
   const body = $("model-content");
-  body.append(element("h2", "Model & sources"));
+  const title = element("h2", "Model & sources");
+  title.id = "model-title";
+  body.append(title);
   body.append(element("p", "The model estimates future published Transfermarkt values, in euros. Forecasts use valuation history, minutes, position-specific age curves and available match metrics. Club strength, domestic league and club changes are tested as optional features."));
   body.append(element("p", "Start share is starts divided by league appearances. Opponents are rated before each match, then split above or below the league median. Clean sheets count appearances of at least 60 minutes when the club conceded zero. Goalkeeper context includes shots faced and the club’s average goals conceded in their appearances."));
   body.append(element("p", "Ranges use the middle 80% of errors from rolling historical forecasts and are widened below 450 tracked minutes or when the last valuation is more than a year old. Results describe players with observed future valuations, including after moves abroad. Unobserved outcomes such as retirement with no published valuation are excluded."));
@@ -285,7 +298,12 @@ function modelInfo(d) {
     tableBody.append(row);
   }
   table.append(caption, tableHead, tableBody);
-  body.append(table);
+  const scroll = element("div", "", "table-scroll");
+  scroll.setAttribute("tabindex", "0");
+  scroll.setAttribute("role", "region");
+  scroll.setAttribute("aria-label", "Model benchmark table");
+  scroll.append(table);
+  body.append(scroll);
   const sources = element("ul", "");
   for (const [title, url] of [
     ["Transfermarkt valuation and match archive by dcaribou", "https://github.com/dcaribou/transfermarkt-datasets"],
@@ -306,6 +324,46 @@ function modelInfo(d) {
 }
 
 $("model-button").onclick = () => $("model").showModal();
+$("menu-toggle").onclick = () => {
+  $("menu-toggle").setAttribute("aria-expanded", "true");
+  $("mobile-menu").showModal();
+};
+$("mobile-menu").addEventListener("close", () => {
+  $("menu-toggle").setAttribute("aria-expanded", "false");
+});
+$("menu-model").onclick = () => {
+  $("mobile-menu").close();
+  $("model").showModal();
+};
+$("menu-players").onclick = () => {
+  $("mobile-menu").close();
+  $("search").scrollIntoView({ block: "center" });
+  $("search").focus({ preventScroll: true });
+};
+for (const button of document.querySelectorAll("[data-dialog]")) {
+  button.addEventListener("click", () => $(button.dataset.dialog).showModal());
+}
+$("copyright-year").textContent = new Date().getFullYear();
+$("reset-filters").onclick = () => {
+  $("search").value = "";
+  $("league").value = "";
+  $("position").value = "";
+  renderResults();
+  $("search").focus();
+};
+$("share-player").onclick = async () => {
+  if (!current) return;
+  const url = new URL(location.href);
+  url.hash = current.id;
+  try {
+    await navigator.clipboard.writeText(url.href);
+    $("share-player").textContent = "Link copied";
+    $("status").textContent = "Link copied for " + current.name + ".";
+  } catch {
+    window.history.replaceState(null, "", url);
+    $("status").textContent = "Copy is unavailable in this browser. Copy the player link from the address bar.";
+  }
+};
 $("search").addEventListener("input", renderResults);
 $("league").addEventListener("change", renderResults);
 $("position").addEventListener("change", renderResults);
@@ -336,29 +394,58 @@ $("chart").addEventListener("pointermove", (e) => {
 $("chart").addEventListener("pointerleave", () => { $("tooltip").hidden = true; });
 
 async function init() {
+  $("load-error").hidden = true;
+  $("retry").disabled = true;
+  $("snapshot").textContent = "Loading squad data…";
+  $("players").setAttribute("aria-busy", "true");
+  $("details").setAttribute("aria-busy", "true");
+  $("status").textContent = "";
   const [response, clubData] = await Promise.all([
-    fetch("players.json"),
-    fetch("clubs.json").then((r) => r.ok ? r.json() : {}).catch(() => ({}))
+    fetch("players.json", { signal: AbortSignal.timeout(15000) }),
+    fetch("clubs.json", { signal: AbortSignal.timeout(15000) }).then((r) => r.ok ? r.json() : {}).catch(() => ({}))
   ]);
   if (!response.ok) throw new Error("Could not load the player dataset.");
   data = await response.json();
+  if (!Array.isArray(data.players) || !data.players.length || !data.leagues || !data.metrics || !data.reports) {
+    throw new Error("The player dataset is incomplete.");
+  }
   clubs = clubData;
   data.players.sort((a, b) => (finalValue(b) ?? -1) - (finalValue(a) ?? -1) || a.name.localeCompare(b.name));
   $("snapshot").textContent = "Squad data · " + date(data.snapshot);
+  $("league").replaceChildren(element("option", "All leagues"));
+  $("league").firstElementChild.value = "";
   for (const [key, label] of Object.entries(data.leagues)) {
     const option = element("option", label);
     option.value = key;
     $("league").append(option);
   }
+  $("model-content").replaceChildren();
   modelInfo(data);
+  for (const node of document.querySelectorAll(".loading-block")) node.classList.remove("loading-block");
   selectPlayer(data.players.find((p) => p.id === +location.hash.slice(1))
     || data.players.find((p) => p.forecast.length) || data.players[0]);
   renderResults();
+  $("players").setAttribute("aria-busy", "false");
+  for (const key of ["search", "league", "position", "reset-filters", "model-button", "menu-model"]) $(key).disabled = false;
+  if (!Object.keys(clubs).length) $("status").textContent = "Player forecasts loaded. Club badges are currently unavailable.";
 }
 
-init().catch((error) => {
+function showLoadError() {
   $("snapshot").textContent = "Data unavailable";
-  $("identity").append(element("p", error.message));
+  $("load-error").hidden = false;
+  $("retry").disabled = false;
+  $("players").setAttribute("aria-busy", "false");
+  $("players").replaceChildren(element("li", "Player records will appear here after the data loads.", "empty"));
+  for (const node of document.querySelectorAll(".loading-block")) node.classList.remove("loading-block");
+  $("identity").replaceChildren(element("p", "Player data is unavailable. Use Retry loading above to try again."));
   $("details").setAttribute("aria-busy", "false");
-  for (const key of ["search", "league", "position", "history", "model-button"]) $(key).disabled = true;
+  for (const key of ["search", "league", "position", "history", "reset-filters", "share-player", "model-button", "menu-model"]) $(key).disabled = true;
+}
+
+$("retry").onclick = () => init().catch(showLoadError);
+window.addEventListener("hashchange", () => {
+  const player = data?.players.find((p) => p.id === +location.hash.slice(1));
+  if (player) selectPlayer(player);
 });
+document.fonts.ready.then(drawChart);
+init().catch(showLoadError);

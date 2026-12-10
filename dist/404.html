@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#181818">
+  <meta name="description" content="Return to the Touchline Value player dashboard.">
+  <title>Page not found | Touchline Value</title>
+  <style>
+    body { margin: 0; background: #181818; color: #f2f2f2; font: 400 1rem/1.5 Manrope, sans-serif; }
+    main { max-width: 680px; margin: 80px auto; padding: 24px; }
+    h1 { font-size: 2.25rem; line-height: 2.5rem; font-weight: 600; }
+    p { color: #b8b8b8; margin: 24px 0; }
+    a { color: #baf77b; }
+    a:focus-visible { outline: 2px solid #baf77b; outline-offset: 4px; }
+  </style>
+</head>
+<body>
+  <main><a class="home" href="/">Touchline Value</a><h1>This page could not be found</h1><p>The link may have changed. Return to the dashboard to search for a player and view their forecasts.</p><a class="home" href="/">Return to the dashboard</a></main>
+  <script>
+    const parts = location.pathname.split("/").filter(Boolean);
+    const base = location.hostname.endsWith(".github.io") && parts.length ? "/" + parts[0] + "/" : "/";
+    for (const link of document.querySelectorAll(".home")) link.href = base;
+    const stylesheet = document.createElement("link");
+    stylesheet.rel = "stylesheet";
+    stylesheet.href = base + "style.css";
+    document.head.append(stylesheet);
+    const icon = document.createElement("link");
+    icon.rel = "icon";
+    icon.href = base + "assets/favicon.png";
+    document.head.append(icon);
+  </script>
+</body>
+</html>

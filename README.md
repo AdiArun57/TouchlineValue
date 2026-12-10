@@ -8,7 +8,7 @@ The current release contains **2,756 players**, with forecasts for **1,958**. Pl
 
 ## Run locally
 
-The website and prepared forecasts are included. Python 3.13 is the verified runtime.
+The website and prepared forecasts are included. Install [Python 3.13](https://www.python.org/downloads/) and [Git](https://git-scm.com/downloads) first. The prepared dashboard requires only Python's standard library.
 
 ```sh
 git clone https://github.com/AdiArun57/TouchlineValue.git
@@ -16,7 +16,21 @@ cd TouchlineValue
 python -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
-Open [localhost:8080](http://127.0.0.1:8080). Serving the prepared website requires only Python's standard library.
+Open [localhost:8080](http://127.0.0.1:8080). Keep the terminal running while using the dashboard. Press Ctrl+C to stop it.
+
+On Windows, use `py` in place of `python` if that is your installed Python command. On macOS or Linux, the command may be `python3`. If port 8080 is busy, use 8081 in both the command and browser address.
+
+You can also download the repository ZIP from **Code → Download ZIP**, extract it, and open a terminal in the extracted project folder. Run the same server command there.
+
+### Local troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Player data does not load | Serve the `dist` directory using the command above. Open the HTTP localhost URL. Double-clicking `index.html` uses a file URL and browsers may block JSON loading. |
+| Python command is unavailable | Verify the Python installation and try `py --version` or `python3 --version`. |
+| The browser shows a directory listing | Start the command from the project folder and include `--directory dist`. |
+| A chart has no forecast | Some players have insufficient linked records. Search for João Gomes or Erling Haaland to check a populated example. |
+| A club badge is missing | The dashboard uses compressed local crests, then tries the original ESPN image as a fallback. The fallback and external club links require internet access. |
 
 ## Rebuild and check
 
@@ -105,9 +119,56 @@ dist/clubs.json         Club crests and official destinations
 
 Update `dist/clubs.json` when new squad snapshots introduce clubs. To refresh sources, download into a fresh directory and review source URLs, snapshot dates and advanced-stat season cutoffs before rebuilding.
 
-## Public hosting
+## Deploy your own version for free
 
-The dashboard is published with GitHub Pages. The workflow in `.github/workflows/pages.yml` deploys `dist/` when those files change on `main`. It can also be run manually from the repository's Actions tab. Rebuild forecasts locally and commit the updated `dist/players.json` to publish new predictions. The public website serves the prepared dataset and requires no Python server.
+GitHub Pages can host this static dashboard for free from a public repository. It serves the prepared forecasts without a Python server. Standard GitHub Actions runners are free for public repositories. Usage limits apply. [GitHub Pages documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site)
+
+1. Sign in to GitHub and click **Fork** on this repository. Create a **public** copy under your account. You can choose a different repository name.
+2. Open the fork's **Actions** tab. If GitHub asks you to enable workflows for the fork, enable them.
+3. Open **Settings → Pages → Build and deployment**. Set **Source** to **GitHub Actions**.
+4. Open **Actions → Deploy site → Run workflow**. Select `main` and run the workflow. No secrets or paid hosting account are required by this workflow.
+5. Wait for the run to finish successfully. Open **Settings → Pages → Visit site** to get the published URL.
+
+The default project URL has this form. Replace both names with your own account and repository names.
+
+```text
+https://YOUR_USERNAME.github.io/YOUR_REPOSITORY/
+```
+
+Publication can take up to 10 minutes. If deployment fails, open the failed run in **Actions**, expand the failing step, and check that Pages is set to GitHub Actions and the workflow is running from `main`. [GitHub workflow guide](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
+
+### Make changes and publish updates
+
+Clone your fork, then edit its files locally.
+
+```sh
+git clone https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
+cd YOUR_REPOSITORY
+```
+
+The workflow in `.github/workflows/pages.yml` publishes `dist/`. It runs automatically when `dist/**` or the workflow file changes on `main`. README-only edits can be committed without triggering a website deployment.
+
+For a forecast refresh, rebuild locally first and commit the resulting data.
+
+```sh
+python build_forecasts.py data
+python -m unittest discover -s tests -v
+git add dist/players.json
+git commit -m "Refresh player forecasts"
+git push origin main
+```
+
+For interface changes, commit the changed HTML, CSS, JavaScript and assets in `dist/`. The dashboard uses relative asset paths so a different repository name works.
+
+Before sharing your fork, update the GitHub links in `dist/index.html` to point to your repository and issue tracker. Replace the absolute `og:image` URL with your published `assets/social.png` URL. Page titles and descriptions are in `dist/index.html`; the share image, favicon and app icon are in `dist/assets/`. The footer uses the current year automatically. The custom `404.html` detects the repository prefix on the default GitHub Pages project URL and uses the root path on a custom domain.
+
+The default GitHub Pages address includes HTTPS and needs no domain purchase. A custom domain is optional and usually has a separate registration cost. The existing hosted project has independent deployment settings; your fork needs only the included GitHub Pages workflow.
+
+### Website quality checks
+
+The dashboard includes a mobile navigation panel, keyboard focus indicators and skip link, responsive charts and scrollable tables, loading and empty states, a retryable data error, copy-link feedback, a custom 404 page, favicon, page metadata, and privacy and use notes. Club crests use compressed WebP thumbnails with the original source as a fallback. Manrope is served locally under its included font licence.
+
+Before publishing UI changes, check at 390 px width, test keyboard navigation and the mobile menu, verify search and clearing filters, copy a player link, and inspect the model table. To check the 404 page on GitHub Pages, open an unknown path below your project URL and use its dashboard link. Standard Python `http.server` returns its own response for unknown paths; preview the custom page locally at `/404.html`.
 
 ## Sources and attribution
 
