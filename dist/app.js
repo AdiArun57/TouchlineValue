@@ -1,6 +1,10 @@
 "use strict";
 
 const $ = (id) => document.getElementById(id);
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+reducedMotion.addEventListener("change", () => {
+  if (reducedMotion.matches) document.querySelector(".profile")?.getAnimations().forEach((animation) => animation.cancel());
+});
 const fmt = new Intl.NumberFormat("en", { maximumFractionDigits: 1 });
 const metricFmt = new Intl.NumberFormat("en", { maximumFractionDigits: 2 });
 const day = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
@@ -77,8 +81,8 @@ function formatMetric(name, key, metric) {
 
 function selectPlayer(player, clicked = false) {
   current = player;
-  if (clicked && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    document.querySelector(".profile").getAnimations().forEach((animation) => animation.cancel());
+  if (clicked) document.querySelector(".profile").getAnimations().forEach((animation) => animation.cancel());
+  if (clicked && !reducedMotion.matches) {
     document.querySelector(".profile").animate(
       [{ opacity: .55, transform: "translateY(6px)" }, { opacity: 1, transform: "translateY(0)" }],
       { duration: 240, easing: "cubic-bezier(.22,1,.36,1)" }
@@ -93,7 +97,6 @@ function selectPlayer(player, clicked = false) {
   for (const button of $("players").querySelectorAll("button[data-id]")) {
     button.setAttribute("aria-current", +button.dataset.id === player.id ? "true" : "false");
   }
-  const initials = player.name.split(/\s+/).slice(0, 2).map((s) => s[0]).join("");
   const heading = element("div", "");
   heading.append(element("h2", player.name), element("p",
     [player.club, data.leagues[player.league], player.role || player.pos, player.age == null ? null : "Age " + player.age]
@@ -107,7 +110,13 @@ function selectPlayer(player, clicked = false) {
     line.append(link);
     heading.append(line);
   }
-  $("identity").replaceChildren(element("span", initials, "monogram"), heading);
+  const portrait = document.createElement("img");
+  portrait.className = "player-portrait";
+  portrait.src = "assets/player-placeholder.svg";
+  portrait.alt = "";
+  portrait.width = 64;
+  portrait.height = 80;
+  $("identity").replaceChildren(portrait, heading);
   showClubCrest(player);
   const latest = player.history.at(-1);
   const future = player.forecast.at(-1);

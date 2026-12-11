@@ -166,6 +166,20 @@ The default GitHub Pages address includes HTTPS and needs no domain purchase. A 
 
 ### Website quality checks
 
+Browser tests run automatically in GitHub Actions on pushes and pull requests. They cover desktop and mobile search, filters, the player placeholder, club links, annual values, history controls, navigation, dialogs, loading-error recovery, long names, reduced motion and containment at 320, 390, 768, 1024 and 1440 pixels.
+
+To run them locally, install Node.js 22+ alongside Python, then run:
+
+```sh
+npm ci
+npx playwright install chromium
+npm run test:ui
+```
+
+The test runner starts its own local web server. Open `playwright-report/index.html` for the results. Node and Playwright are development tools only; serving `dist/` still requires no npm installation. Player portraits currently use a local SVG silhouette, with no external image requests.
+
+If the optional design-taste GATE cannot start a browser on Windows, use an unrestricted terminal with the installed Edge executable selected through `CHROME_PATH`. The design skill is installed separately and is not required to run this project. See [the latest design-check report](DESIGN_CHECK_REPORT.md) for its remaining dashboard-specific findings.
+
 The dashboard includes a mobile navigation panel, keyboard focus indicators and skip link, responsive charts and scrollable tables, loading and empty states, a retryable data error, copy-link feedback, a custom 404 page, favicon, page metadata, and privacy and use notes. Club crests use compressed WebP thumbnails with the original source as a fallback. Manrope is served locally under its included font licence.
 
 Before publishing UI changes, check at 390 px width, test keyboard navigation and the mobile menu, verify search and clearing filters, copy a player link, and inspect the model table. To check the 404 page on GitHub Pages, open an unknown path below your project URL and use its dashboard link. Standard Python `http.server` returns its own response for unknown paths; preview the custom page locally at `/404.html`.
