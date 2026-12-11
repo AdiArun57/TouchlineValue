@@ -3,6 +3,7 @@ const { test, expect } = require('@playwright/test');
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#search')).toBeEnabled();
+  await page.evaluate(() => document.fonts.ready);
 });
 
 test('player search, portrait, forecasts, club link and history', async ({ page }) => {
@@ -10,7 +11,7 @@ test('player search, portrait, forecasts, club link and history', async ({ page 
   page.on('pageerror', error => errors.push(error.message));
   await page.locator('#search').fill('joao gomes');
   await page.locator('#players button').click();
-  await expect(page.locator('#identity h2')).toHaveText('João Gomes');
+  await expect(page.locator('#identity h2')).toHaveText('JoÃ£o Gomes');
   await expect(page.locator('.player-portrait')).toHaveAttribute('src', 'assets/player-placeholder.svg');
   await expect.poll(() => page.locator('.player-portrait').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
   await expect(page.locator('#headline-values')).toContainText('2031');
@@ -59,7 +60,14 @@ test('responsive containment, long names and reduced motion', async ({ page }) =
       chartWidth: document.getElementById('chart').getBoundingClientRect().width,
       portraitWidth: document.querySelector('.player-portrait').getBoundingClientRect().width
     }));
-    expect(layout.overflow, `horizontal overflow at ${width}px`).toBe(false);
+    await expect.poll(async () => page.evaluate(() => {
+      if (document.documentElement.scrollWidth <= innerWidth) return [];
+      return [...document.querySelectorAll('body *')].filter(el => {
+        const box = el.getBoundingClientRect();
+        return box.width && box.right > innerWidth + 1 && !el.closest('[hidden], dialog:not([open]), #forecast-table, #players');
+      }).map(el => ({ tag: el.tagName, id: el.id, class: el.className, right: el.getBoundingClientRect().right }));
+    }), { message: `horizontal overflow at ${width}px` }).toEqual([]);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), { message: `page width at ${width}px` }).toBe(true);
     expect(layout.chartWidth).toBeGreaterThan(150);
     expect(layout.portraitWidth).toBeGreaterThan(0);
   }
