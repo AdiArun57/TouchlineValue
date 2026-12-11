@@ -11,7 +11,7 @@ test('player search, portrait, forecasts, club link and history', async ({ page 
   page.on('pageerror', error => errors.push(error.message));
   await page.locator('#search').fill('joao gomes');
   await page.locator('#players button').click();
-  await expect(page.locator('#identity h2')).toHaveText('JoÃ£o Gomes');
+  await expect(page.locator('#identity h2')).toHaveText('Jo\u00e3o Gomes');
   await expect(page.locator('.player-portrait')).toHaveAttribute('src', 'assets/player-placeholder.svg');
   await expect.poll(() => page.locator('.player-portrait').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
   await expect(page.locator('#headline-values')).toContainText('2031');
