@@ -12,6 +12,8 @@ The design remains user-directed neoclassical ivory, forest and bronze with Geor
 
 ## Open findings
 
+The Chromium regression suite also passed all 8 tests on the clean GitHub Actions runner after correcting a narrow-header overflow. [Successful browser run](https://github.com/AdiArun57/TouchlineValue/actions/runs/48826852544).
+
 - **hero-fill** — main#main > div.workspace > aside.directory.panel "Player directory"
   the next section shows on the first screen: it starts at 420px on a 900px screen (the hero ends at 388px)
 - **flush** — section#details > section.stats-panel.panel "III / Player profile Performance inputs "
